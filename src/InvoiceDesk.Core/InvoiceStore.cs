@@ -79,6 +79,8 @@ public sealed class InvoiceStore
         if (string.IsNullOrWhiteSpace(p.Name)) throw new ArgumentException("Product name is required.");
         if (p.Price < 0) throw new ArgumentException("Price cannot be negative.");
         using var c = Open();
+        if (Scalar<long>(c, "SELECT COUNT(*) FROM products WHERE sku=$s AND id<>$id", ("$s", p.Sku), ("$id", p.Id)) > 0)
+            throw new InvalidOperationException($"SKU {p.Sku} is already used.");
         if (p.Id == 0)
             Exec(c, "INSERT INTO products (sku, name, category, price, stock, reorder_level) VALUES ($s,$n,$c,$p,$st,$r)",
                  ("$s", p.Sku), ("$n", p.Name), ("$c", p.Category), ("$p", (double)p.Price), ("$st", p.Stock), ("$r", p.ReorderLevel));
@@ -116,11 +118,11 @@ public sealed class InvoiceStore
         if (inv.Lines.Count == 0) throw new InvalidOperationException("An invoice needs at least one line.");
         using var c = Open();
         using var tx = c.BeginTransaction();
-        foreach (var line in inv.Lines)
+        foreach (var lines in inv.Lines.GroupBy(l => l.ProductId))   // the same product can be on several lines
         {
-            var stock = Scalar<long>(c, "SELECT stock FROM products WHERE id=$id", ("$id", line.ProductId));
-            if (stock < line.Quantity)
-                throw new InvalidOperationException($"Only {stock} x {line.ProductName} left in stock.");
+            var stock = Scalar<long>(c, "SELECT stock FROM products WHERE id=$id", ("$id", lines.Key));
+            if (stock < lines.Sum(l => l.Quantity))
+                throw new InvalidOperationException($"Only {stock} x {lines.First().ProductName} left in stock.");
         }
         Exec(c, "INSERT INTO invoices (customer_id, date, tax_rate) VALUES ($c,$d,$t)",
              ("$c", inv.CustomerId), ("$d", inv.Date.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)),

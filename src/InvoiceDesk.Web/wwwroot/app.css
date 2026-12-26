@@ -112,6 +112,36 @@ button.link { background: none; border: 0; color: var(--accent); cursor: pointer
 .totals .grand { font-weight: 700; font-size: 18px; border-top: 1px solid var(--border); margin-top: 6px; padding-top: 10px; }
 .totals .grand span { color: var(--text) !important; }
 
+/* tablets and phones: the side menu becomes a top bar */
+@media (max-width: 900px) {
+    .shell { flex-direction: column; }
+    .side { width: 100%; padding: 14px 16px 10px; }
+    .brand { padding: 0 0 10px; }
+    .brand small, .side-foot { display: none; }
+    .side nav { flex-direction: row; overflow-x: auto; }
+    .side nav a { padding: 8px 12px; white-space: nowrap; }
+    main { padding: 0 16px 24px; }
+    .top { height: auto; margin: 0 -16px 16px; padding: 14px 16px; flex-wrap: wrap; gap: 6px 14px; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .two, .two.narrow-right { grid-template-columns: minmax(0, 1fr); }
+    .card.flush { overflow-x: auto; }
+    .fields { grid-template-columns: 1fr; }
+    .fields input { width: 100%; }
+    .search { width: 100%; }
+    .form-row label:not(:has(.qty)) { flex: 1 1 100%; min-width: 0; }
+    .form-row select { width: 100%; min-width: 0; }
+    .paper { padding: 24px 18px; }
+    .paper-head { flex-wrap: wrap; gap: 18px; }
+    .totals { width: 100%; }
+}
+
+@media (max-width: 480px) {
+    .card { padding: 16px; }
+    .kpi b { font-size: 21px; }
+    .chart text { font-size: 17px; }
+    th, td { padding: 9px 10px; }
+}
+
 @media print {
     .side, .no-print { display: none !important; }
     main { padding: 0; }

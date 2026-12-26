@@ -94,4 +94,27 @@ public sealed class InvoiceStoreTests : IDisposable
         Assert.Equal(DateTime.Today, stats.Last14Days[^1].Day);
         Assert.Equal(10, stats.Customers);
     }
+
+    [Fact]
+    public void The_same_product_on_two_lines_cannot_oversell()
+    {
+        var p = _store.GetProducts().First(x => x.Sku == "MN-270");   // 4 in stock
+        var inv = new Invoice { CustomerId = 1, Date = DateTime.Now };
+        inv.Lines.Add(new InvoiceLine(p.Id, p.Name, 3, p.Price));
+        inv.Lines.Add(new InvoiceLine(p.Id, p.Name, 3, p.Price));
+
+        Assert.Throws<InvalidOperationException>(() => _store.SaveInvoice(inv));
+        Assert.Equal(p.Stock, _store.GetProducts().First(x => x.Id == p.Id).Stock);
+    }
+
+    [Fact]
+    public void A_sku_can_only_be_used_once()
+    {
+        var p = _store.GetProducts().First(x => x.Sku == "MN-270");
+
+        var ex = Assert.Throws<InvalidOperationException>(() => _store.SaveProduct(p with { Id = 0 }));
+
+        Assert.Contains("already used", ex.Message);
+        _store.SaveProduct(p with { Price = 199m });   // editing the product itself is still fine
+    }
 }

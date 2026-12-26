@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <!-- Public demo: the web app's screens compiled to WebAssembly, with an
+       in-memory store in place of SQLite. It is static files, so it needs no server. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>InvoiceDesk.Web</RootNamespace>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <CompressionEnabled>false</CompressionEnabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.*" />
+    <Compile Include="..\InvoiceDesk.Core\Models.cs;..\InvoiceDesk.Core\SeedData.cs;..\InvoiceDesk.Web\Fmt.cs" />
+    <Content Include="..\InvoiceDesk.Web\Components\Pages\*.razor" Exclude="..\InvoiceDesk.Web\Components\Pages\Error.razor" Link="Pages\%(Filename)%(Extension)" />
+    <Content Include="..\InvoiceDesk.Web\wwwroot\app.css" Link="wwwroot\app.css" />
+  </ItemGroup>
+
+</Project>

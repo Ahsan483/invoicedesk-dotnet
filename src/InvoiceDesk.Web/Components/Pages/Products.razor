@@ -28,6 +28,10 @@
                 <label>Reorder at <InputNumber @bind-Value="_edit.ReorderLevel" /></label>
             </div>
             <ValidationSummary />
+            @if (_error is not null)
+            {
+                <p class="error">@_error</p>
+            }
             <button class="btn primary" type="submit">Save</button>
             <button class="btn" type="button" @onclick="() => _edit = null">Cancel</button>
         </EditForm>
@@ -56,6 +60,7 @@
     private string _search = "";
     private bool _lowOnly;
     private ProductForm? _edit;
+    private string? _error;
 
     protected override void OnInitialized() => Load();
 
@@ -65,16 +70,33 @@
         if (_lowOnly) _rows = _rows.Where(p => p.IsLowStock).ToList();
     }
 
-    private void AddNew() => _edit = new ProductForm { Category = "Accessories", ReorderLevel = 5 };
-
-    private void Edit(Product p) => _edit = new ProductForm
+    private void AddNew()
     {
-        Id = p.Id, Sku = p.Sku, Name = p.Name, Category = p.Category, Price = p.Price, Stock = p.Stock, ReorderLevel = p.ReorderLevel,
-    };
+        _error = null;
+        _edit = new ProductForm { Category = "Accessories", ReorderLevel = 5 };
+    }
+
+    private void Edit(Product p)
+    {
+        _error = null;
+        _edit = new ProductForm
+        {
+            Id = p.Id, Sku = p.Sku, Name = p.Name, Category = p.Category, Price = p.Price, Stock = p.Stock, ReorderLevel = p.ReorderLevel,
+        };
+    }
 
     private void SaveEdit()
     {
-        Store.SaveProduct(new Product(_edit!.Id, _edit.Sku.Trim(), _edit.Name.Trim(), _edit.Category.Trim(), _edit.Price, _edit.Stock, _edit.ReorderLevel));
+        _error = null;
+        try
+        {
+            Store.SaveProduct(new Product(_edit!.Id, _edit.Sku.Trim(), _edit.Name.Trim(), _edit.Category.Trim(), _edit.Price, _edit.Stock, _edit.ReorderLevel));
+        }
+        catch (InvalidOperationException ex)
+        {
+            _error = ex.Message;
+            return;
+        }
         _edit = null;
         Load();
     }

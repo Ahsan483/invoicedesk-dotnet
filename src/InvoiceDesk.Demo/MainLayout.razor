@@ -1,0 +1,17 @@
+@inherits LayoutComponentBase
+
+<div class="shell">
+    <aside class="side">
+        <div class="brand">InvoiceDesk<small>Sales &amp; stock · web</small></div>
+        <nav>
+            <NavLink href="" Match="NavLinkMatch.All">Dashboard</NavLink>
+            <NavLink href="products">Products</NavLink>
+            <NavLink href="invoices/new">New invoice</NavLink>
+            <NavLink href="invoices" Match="NavLinkMatch.All">Invoices</NavLink>
+        </nav>
+        <div class="side-foot">Main branch<br />Blazor · .NET 10</div>
+    </aside>
+    <main>
+        @Body
+    </main>
+</div>

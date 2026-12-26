@@ -6,6 +6,8 @@ The business rules live in one class library and are used by **both** a Windows
 desktop app (WinForms) and a web app (Blazor Server), so the two can never disagree about
 stock or totals.
 
+**[Try the live demo](https://www.codeprojectsofficial.com/invoicedesk-demo)**: the web app with sample data, running in your browser.
+
 Built on **.NET 10**, with SQLite and plain ADO.NET. Tests use xUnit.
 
 | Desktop (WinForms) | Web (Blazor Server) |
@@ -28,6 +30,7 @@ Built on **.NET 10**, with SQLite and plain ADO.NET. Tests use xUnit.
 src/InvoiceDesk.Core      models, SQLite store, business rules, seed data
 src/InvoiceDesk.Desktop   WinForms UI (net10.0-windows)
 src/InvoiceDesk.Web       Blazor Server UI, interactive server render mode
+src/InvoiceDesk.Demo      the web screens in Blazor WebAssembly with an in-memory store, for the public demo
 tests/InvoiceDesk.Tests   xUnit tests for the core rules
 ```
 
@@ -48,7 +51,7 @@ On first start, each app creates its own SQLite database with demo data: 16 prod
 10 customers and about 40 days of invoices.
 
 ```
-Passed!  - Failed: 0, Passed: 8, Skipped: 0, Total: 8 - InvoiceDesk.Tests.dll (net10.0)
+Passed!  - Failed: 0, Passed: 10, Skipped: 0, Total: 10 - InvoiceDesk.Tests.dll (net10.0)
 ```
 
 ## Design notes
